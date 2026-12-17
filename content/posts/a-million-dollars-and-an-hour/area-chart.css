@@ -1,0 +1,53 @@
+.area-chart {
+  position: relative;
+}
+
+.area-chart img {
+  display: block;
+  width: 100%;
+}
+
+.area-chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.area-chart svg:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.area-chart .idle {
+  visibility: hidden;
+}
+
+.area-chart line {
+  stroke: var(--ink);
+}
+
+.area-chart circle {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+
+.area-chart rect {
+  fill: var(--paper);
+  stroke: var(--ink);
+}
+
+.area-chart text {
+  fill: var(--ink);
+  font: 15px var(--sans);
+  dominant-baseline: central;
+}
+
+@media (max-width: 35em) {
+  .area-chart text {
+    font-size: 24px;
+  }
+}
