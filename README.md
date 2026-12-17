@@ -100,6 +100,14 @@ export default async function (mount, dataUrl) {
 
 RSS readers can't run the script, so they show a link to the post instead.
 
+To show a picture instead of the link, add `image` and `alt`. The picture is also there while the script loads, and stays if it fails:
+
+```
+{% embed src="area-chart.js" data="houses.json" image="houses.svg" alt="Scatter plot of price by commute." caption="Figure 1. Houses." %}
+```
+
+The script finds the picture inside `mount`, and can draw over it or replace it.
+
 ### Code
 
 Fenced code blocks with a language are coloured:
@@ -188,7 +196,6 @@ Renaming a tag changes its page's address, and every post using the old name fai
 ## Other pages
 
 - **About:** `content/pages/about.md`. The photo beside the first paragraph is `content/images/headshot.jpg` (a 320×320 JPEG), named on the page's `Headshot:` line.
-- **Sample posts:** the three lorem ipsum posts (`content/posts/sample-*.md` and their folders) exist to show every feature. Delete all three together; deleting only some can leave a gap in 2025, which fails the build.
 
 ## Theme
 

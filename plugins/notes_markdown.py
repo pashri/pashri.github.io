@@ -39,7 +39,9 @@ def embed_html(attrs: dict[str, str]) -> str:
     Parameters
     ----------
     attrs : dict[str, str]
-        The ``src``, ``data`` and optional ``caption`` attributes.
+        The ``src`` and ``data`` attributes, and optionally ``caption``,
+        ``image`` and ``alt``. The image shows until the script has drawn,
+        and stays if the script can't run.
 
     Returns
     -------
@@ -49,9 +51,10 @@ def embed_html(attrs: dict[str, str]) -> str:
     Raises
     ------
     ValueError
-        If ``src`` or ``data`` is missing.
+        If ``src`` or ``data`` is missing, or ``image`` has no ``alt``.
     """
-    missing = sorted({"src", "data"} - attrs.keys())
+    required = {"src", "data"} | ({"alt"} if "image" in attrs else set())
+    missing = sorted(required - attrs.keys())
     if missing:
         raise ValueError(f"embed is missing {', '.join(missing)}")
     caption = attrs.get("caption", "")
@@ -63,10 +66,32 @@ def embed_html(attrs: dict[str, str]) -> str:
     return (
         f'<figure class="embed" data-src="{html.escape(attrs["src"])}"'
         f' data-data="{html.escape(attrs["data"])}">'
+        f"{backup_html(attrs=attrs)}{figcaption}</figure>"
+    )
+
+
+def backup_html(attrs: dict[str, str]) -> str:
+    """Build the part of an embed that shows without its script.
+
+    Parameters
+    ----------
+    attrs : dict[str, str]
+        The embed line's attributes.
+
+    Returns
+    -------
+    str
+        The mount holding the backup image, or an empty mount and a link.
+    """
+    if "image" in attrs:
+        return (
+            f'<div class="embed-mount"><img src="{html.escape(attrs["image"])}"'
+            f' alt="{html.escape(attrs["alt"])}"></div>'
+        )
+    return (
         '<div class="embed-mount"></div>'
         f'<p class="embed-fallback"><a href="{POST_URL_TOKEN}">'
         "Interactive figure: view it on the site</a></p>"
-        f"{figcaption}</figure>"
     )
 
 
@@ -301,13 +326,10 @@ def rewrite_post(post: Article, site_url: str) -> None:
         repl=lambda match: size_image(tag=match[0], folder=folder),
         string=post._content,  # pylint: disable=protected-access
     )
-    content = RELATIVE_LINK.sub(
+    content = content.replace(POST_URL_TOKEN, base)
+    post._content = RELATIVE_LINK.sub(  # pylint: disable=protected-access
         repl=lambda match: f'{match[1]}="{base}{match[2]}"',
         string=content,
-    )
-    post._content = content.replace(  # pylint: disable=protected-access
-        POST_URL_TOKEN,
-        f"{site_url}/{post.url}",
     )
 
 
