@@ -182,7 +182,10 @@ function createView(root, data) {
     cooperativeGestures: true,
     attributionControl: { compact: true },
   });
-  const popup = new maplibregl.Popup({ closeButton: false });
+  const popup = new maplibregl.Popup({
+    closeButton: false,
+    closeOnClick: false,
+  });
   return { root, form: root.querySelector("form"), data, map, popup };
 }
 
@@ -215,10 +218,12 @@ function addButtons(root, map) {
 }
 
 /**
- * Open an area's details when it is pointed at or tapped.
+ * Open an area's details when it is pointed at or tapped. A tap anywhere
+ * closes them first, so this listener has to come before the areas' own.
  * @param {View} view
  */
 function addPointerEvents(view) {
+  view.map.on("click", () => view.popup.remove());
   for (const layer of ["fits", "others"]) {
     for (const type of ["mousemove", "click"]) {
       view.map.on(type, layer, ({ features, lngLat }) => {
